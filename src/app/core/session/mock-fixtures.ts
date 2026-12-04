@@ -8,6 +8,7 @@ export const FOCUS_AREAS: FocusArea[] = [
 
 export const MORNING_ENERGY_FIXTURE: DesignSession = {
   focusArea: FOCUS_AREAS[0],
+  designMode: null,
   intakeChips: [],
   asIsLoop: [
     {

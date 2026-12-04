@@ -1,0 +1,87 @@
+<div class="rd-page">
+  <div class="mode-body">
+    <header class="mode-header">
+      <h1 id="page-title">{{ copy['page.title'] }}</h1>
+      <p id="page-subtitle">{{ copy['page.subtitle'] }}</p>
+    </header>
+
+    <div
+      class="modes"
+      id="mode-group"
+      role="radiogroup"
+      aria-labelledby="page-title"
+      aria-describedby="page-subtitle">
+      @for (mode of modeOptions; track mode.value; let i = $index) {
+        <div
+          #modeCard
+          class="mode-card"
+          role="radio"
+          [id]="mode.id"
+          [class.is-selected]="isSelected(mode.value)"
+          [attr.aria-checked]="isSelected(mode.value) ? 'true' : 'false'"
+          [attr.aria-labelledby]="mode.titleId"
+          [attr.tabindex]="tabIndex(mode.value, i)"
+          (click)="selectMode(mode.value)"
+          (keydown)="onCardKeydown($event, i)">
+          <div class="mode-card__top">
+            <div class="icon-tile" aria-hidden="true">
+              @switch (mode.value) {
+                @case ('CREATE') {
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 6.75v10.5M6.75 12h10.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                }
+                @case ('IMPROVE') {
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M16.4 7.15 18.25 9.1l-1.85 1.9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M7.2 9.6a5.6 5.6 0 0 1 11.05-.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                    <path d="M7.6 16.85 5.75 14.9l1.85-1.9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16.8 14.4a5.6 5.6 0 0 1-11.05.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                }
+              }
+            </div>
+            <span class="radio" aria-hidden="true"><span class="radio__dot"></span></span>
+          </div>
+
+          <h2 class="mode-card__title" [id]="mode.titleId">{{ mode.title }}</h2>
+          <p class="mode-card__desc">{{ mode.description }}</p>
+
+          <div class="path">
+            <p class="path__label">{{ copy['path.label'] }}</p>
+            <div class="path__steps">
+              @for (step of mode.steps; track step; let last = $last) {
+                <span class="pill">{{ step }}</span>
+                @if (!last) {
+                  <svg class="path__chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M4.25 2.5 8 6 4.25 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <button type="button" class="btn btn--outline" id="btn-back" (click)="onBack()">
+        {{ copy['footer.back'] }}
+      </button>
+      <div class="footer__next">
+        <p class="hint" id="continue-hint" [hidden]="designMode() !== null">{{ copy['footer.chooseHint'] }}</p>
+        <button
+          type="button"
+          class="btn btn--primary"
+          id="btn-continue"
+          [attr.aria-disabled]="designMode() ? 'false' : 'true'"
+          [attr.aria-describedby]="designMode() ? null : 'continue-hint'"
+          (click)="onContinue()">
+          {{ copy['footer.continue'] }}
+        </button>
+      </div>
+    </div>
+  </footer>
+</div>

@@ -31,7 +31,7 @@ export class AsIsPage {
   }
 
   onBack() {
-    this.router.navigate(['/design/intake']);
+    this.router.navigate(['/design/mode']);
   }
 
   onNext() {

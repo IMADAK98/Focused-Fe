@@ -4,6 +4,8 @@ export interface FocusArea {
   description: string;
 }
 
+export type DesignMode = 'CREATE' | 'IMPROVE';
+
 export type IntakeChipGroup = 'energy' | 'device' | 'attention' | 'food' | 'time' | 'environment';
 
 export interface IntakeChipCatalogItem {
@@ -55,6 +57,7 @@ export interface DailyCheckIn {
 
 export interface DesignSession {
   focusArea: FocusArea | null;
+  designMode: DesignMode | null;
   intakeChips: IntakeChip[];
   asIsLoop: AsIsStage[];
   bottleneck: Bottleneck | null;

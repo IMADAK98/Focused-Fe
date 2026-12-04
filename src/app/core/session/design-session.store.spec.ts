@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DesignSessionStore, INTAKE_MAX_SELECTIONS } from './design-session.store';
 import { IntakeChipCatalogItem } from './types';
+import { environment } from '../../../environments/environment';
 
 describe('DesignSessionStore', () => {
   let store: DesignSessionStore;
@@ -58,5 +59,36 @@ describe('DesignSessionStore', () => {
     expect(store.canContinueIntake()).toBe(false);
     store.toggleIntakeChip('chip-0');
     expect(store.canContinueIntake()).toBe(true);
+  });
+
+  it('has no default design mode and persists CREATE or IMPROVE without an API call', () => {
+    const http = TestBed.inject(HttpTestingController);
+
+    expect(store.designMode()).toBeNull();
+    store.setDesignMode('CREATE');
+    expect(store.designMode()).toBe('CREATE');
+    store.setDesignMode('IMPROVE');
+    expect(store.designMode()).toBe('IMPROVE');
+    http.verify();
+  });
+
+  it('keeps designMode when a focus-area response replaces the session', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    store.setDesignMode('CREATE');
+
+    const pending = store.selectFocusArea({
+      id: 'exercise',
+      name: 'Exercise',
+      description: 'Establish consistent movement'
+    });
+    http.expectOne(`${environment.apiBaseUrl}/api/v1/focus-areas`).flush({
+      id: 'fa-1',
+      name: 'Exercise',
+      description: 'Establish consistent movement'
+    });
+
+    await pending;
+    expect(store.designMode()).toBe('CREATE');
+    http.verify();
   });
 });
