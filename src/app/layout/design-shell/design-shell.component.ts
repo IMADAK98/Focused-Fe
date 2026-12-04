@@ -5,7 +5,7 @@ import { DesignSessionStore } from '../../core/session/design-session.store';
 interface Step {
   id: string;
   label: string;
-  route: string;
+  routes: string[];
 }
 
 @Component({
@@ -19,13 +19,18 @@ export class DesignShellComponent implements OnInit {
   private readonly store = inject(DesignSessionStore);
   readonly error = this.store.error;
 
+  // ponytail: locked v2 chrome is Exercise → Intake → Mode → Outcome → Loop →
+  // Schedule → Run. As-Is and Calibration still light Loop, and To-Be lights
+  // Schedule, so the indicator keeps moving. Upgrade: give those screens their
+  // own steps when they replace this flow.
   steps: Step[] = [
-    { id: 'focus-area', label: 'Focus', route: '/design/focus-area' },
-    { id: 'intake', label: 'Intake', route: '/design/intake' },
-    { id: 'as-is', label: 'As-Is', route: '/design/as-is' },
-    { id: 'calibration', label: 'Calibrate', route: '/design/calibration' },
-    { id: 'to-be', label: 'To-Be', route: '/design/to-be' },
-    { id: 'daily-run', label: 'Run', route: '/design/daily-run' }
+    { id: 'focus-area', label: 'Exercise', routes: ['/design/focus-area'] },
+    { id: 'intake', label: 'Intake', routes: ['/design/intake'] },
+    { id: 'mode', label: 'Mode', routes: ['/design/mode'] },
+    { id: 'outcome', label: 'Outcome', routes: ['/design/outcome'] },
+    { id: 'loop', label: 'Loop', routes: ['/design/loop', '/design/as-is', '/design/calibration'] },
+    { id: 'schedule', label: 'Schedule', routes: ['/design/schedule', '/design/to-be'] },
+    { id: 'run', label: 'Run', routes: ['/design/daily-run'] }
   ];
 
   constructor(private router: Router) {}
@@ -35,8 +40,8 @@ export class DesignShellComponent implements OnInit {
   }
 
   currentIndex(): number {
-    const currentRoute = this.router.url;
-    return this.steps.findIndex(step => currentRoute.includes(step.id));
+    const url = this.router.url;
+    return this.steps.findIndex(step => step.routes.some(route => url.includes(route)));
   }
 
   isComplete(index: number): boolean {
@@ -47,13 +52,14 @@ export class DesignShellComponent implements OnInit {
     return index === this.currentIndex();
   }
 
-  stepClass(index: number): string {
+  stepAriaLabel(index: number): string {
+    const label = this.steps[index].label;
     if (this.isActive(index)) {
-      return 'stepper__dot stepper__dot--active';
+      return `${label}, current step`;
     }
     if (this.isComplete(index)) {
-      return 'stepper__dot stepper__dot--done';
+      return `${label}, completed`;
     }
-    return 'stepper__dot';
+    return label;
   }
 }

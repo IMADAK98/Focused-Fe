@@ -60,7 +60,7 @@ export class IntakePage implements OnInit {
     if (!this.canContinue()) {
       return;
     }
-    void this.store.saveIntake().then(() => this.router.navigate(['/design/as-is']));
+    void this.store.saveIntake().then(() => this.router.navigate(['/design/mode']));
   }
 
   private buildVisibleChips(chips: IntakeChip[], expanded: boolean): IntakeChip[] {

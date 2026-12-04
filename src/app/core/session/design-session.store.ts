@@ -8,6 +8,7 @@ import {
   Bottleneck,
   Outcome,
   DailyCheckIn,
+  DesignMode,
   LoopStage,
   StageType,
   IntakeChipCatalogItem
@@ -37,6 +38,7 @@ export class DesignSessionStore {
   readonly intakeCatalogError = signal<string | null>(null);
 
   readonly focusArea = computed(() => this.session().focusArea);
+  readonly designMode = computed(() => this.session().designMode);
   readonly intakeChips = computed(() => {
     const selected = this.selectedIntakeChipIds();
     return this.intakeCatalog()
@@ -94,6 +96,12 @@ export class DesignSessionStore {
 
   setFocusArea(focusArea: FocusArea) {
     void this.selectFocusArea(focusArea);
+  }
+
+  setDesignMode(mode: DesignMode): void {
+    // ponytail: client session only. The Focused API has no designMode field
+    // and no write endpoint — don't add one here. Upgrade: PATCH it on Continue.
+    this.session.update(session => ({ ...session, designMode: mode }));
   }
 
   async loadIntakeCatalog(kind = INTAKE_KIND): Promise<void> {
@@ -220,10 +228,11 @@ export class DesignSessionStore {
   }
 
   private applyApi(api: Record<string, unknown>): void {
+    const designMode = this.session().designMode;
     this.raw.set(api);
     this.apiId.set(String(api['id'] ?? ''));
     this.syncIntakeSelections(api);
-    this.session.set(toUiSession(api));
+    this.session.set(toUiSession(api, designMode));
   }
 
   private syncIntakeSelections(api: Record<string, unknown>): void {
@@ -262,7 +271,7 @@ function mapStages(stages: unknown, prefix: string): LoopStage[] {
   });
 }
 
-function toUiSession(api: Record<string, unknown>): DesignSession {
+function toUiSession(api: Record<string, unknown>, designMode: DesignMode | null): DesignSession {
   const asIs = api['asIsLoop'] as { stages?: unknown; primaryFrictionAnalysis?: string } | undefined;
   const bottleneckRaw = api['bottleneck'] as { candidateIndex?: number; confirmedIndex?: number; primaryFrictionAnalysis?: string } | undefined;
   const asIsLoop = mapStages(asIs?.stages, 'asis');
@@ -287,6 +296,7 @@ function toUiSession(api: Record<string, unknown>): DesignSession {
       name: String(api['name'] ?? ''),
       description: String(api['description'] ?? '')
     },
+    designMode,
     intakeChips: [],
     asIsLoop,
     bottleneck: bottleneckStage

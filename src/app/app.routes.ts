@@ -19,6 +19,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/intake/intake.page').then(m => m.IntakePage)
       },
       {
+        path: 'mode',
+        loadComponent: () => import('./features/design-mode/design-mode.page').then(m => m.DesignModePage)
+      },
+      {
+        path: 'outcome',
+        loadComponent: () => import('./features/outcome/outcome.page').then(m => m.OutcomePage)
+      },
+      {
         path: 'as-is',
         loadComponent: () => import('./features/as-is/as-is.page').then(m => m.AsIsPage)
       },
